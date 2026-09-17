@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#064e3b">
+  <title>Portal Akademik - Daftar Materi Perkuliahan</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+              950: '#022c22',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { 
+      font-family: 'Inter', sans-serif; 
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* Custom smooth scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #a7f3d0;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #10b981;
+    }
+
+    /* Mobile Entrance Animation with GPU acceleration */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+      }
+      to {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .animate-card-in {
+      animation: fadeInUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      will-change: transform, opacity;
+    }
+
+    /* Glassmorphism accents */
+    .glass-header {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.98) 0%, rgba(4, 120, 87, 0.95) 50%, rgba(2, 44, 34, 0.98) 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .glass-search {
+      background: rgba(2, 44, 34, 0.45);
+      backdrop-filter: blur(8px);
+    }
+
+    /* Mobile active touch feedback */
+    .touch-active:active {
+      transform: scale(0.985);
+      transition: transform 0.1s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+<body class="bg-emerald-50/40 text-slate-800 min-h-screen flex flex-col justify-between p-2.5 sm:p-6 md:p-8 selection:bg-brand-200 selection:text-brand-900">
+
+  <main class="max-w-6xl w-full mx-auto space-y-3 sm:space-y-6">
+    
+    <!-- Top Bar / Header dengan Sentuhan Hijau Akademik & Modern -->
+    <header class="glass-header text-white p-4 sm:p-7 rounded-xl sm:rounded-2xl shadow-lg shadow-brand-950/10 border border-brand-700/40 flex flex-col gap-3 relative overflow-hidden">
+      <!-- Ambient decorative light glow -->
+      <div class="absolute -right-12 -top-12 w-48 h-48 bg-brand-400/20 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -left-12 -bottom-12 w-48 h-48 bg-teal-400/15 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 relative z-10">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-emerald-200 bg-brand-900/90 border border-brand-400/30 rounded-full flex items-center gap-1.5 shadow-inner tracking-wide">
+              <i class="fa-solid fa-graduation-cap text-[10px] sm:text-xs text-brand-300"></i> Portal Perkuliahan
+            </span>
+          </div>
+          <h1 class="text-xl sm:text-3xl font-extrabold text-white tracking-tight mt-1.5 sm:mt-2.5 flex items-center gap-2">
+            <span>Daftar Materi Perkuliahan</span>
+          </h1>
+          <p class="text-[11px] sm:text-sm text-brand-100/80 mt-0.5 sm:mt-1 font-normal">Akses cepat bahan ajar & slide presentasi interaktif.</p>
+        </div>
+      </div>
+
+      <div class="relative w-full z-10 mt-0.5">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-brand-300/80 text-xs sm:text-sm"></i>
+        <input 
+          type="text" 
+          id="searchInput"
+          placeholder="Cari materi, judul, atau kata kunci..." 
+          class="w-full pl-9 pr-9 py-2 sm:py-3 text-xs sm:text-sm glass-search text-white border border-brand-500/40 rounded-lg sm:rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-brand-400 transition-all duration-200 placeholder:text-brand-200/50 shadow-inner"
+          oninput="filterTable()"
+          onkeyup="filterTable()"
+          aria-label="Cari materi perkuliahan"
+        >
+        <button 
+          id="clearSearchBtn" 
+          onclick="clearSearch()" 
+          class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-brand-200/70 hover:text-white p-1 rounded-md transition-colors"
+          aria-label="Hapus pencarian"
+        >
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile View: Card List (< md breakpoint) -->
+    <div id="mobileCardList" class="block md:hidden space-y-2">
+      <!-- Dynamic cards rendered with smooth entrance via JS -->
+    </div>
+
+    <!-- STREAMING_CHUNK:Rendering desktop table container (>= md breakpoint) -->
+    <!-- Desktop View: Table (>= md breakpoint) -->
+    <div class="hidden md:block bg-white rounded-2xl shadow-sm border border-emerald-100/90 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse" id="materiTable">
+          
+          <!-- Header Tabel Hijau Akademik Modern -->
+          <thead>
+            <tr class="bg-brand-900 text-white text-xs font-bold uppercase tracking-wider select-none border-b border-brand-950">
+              <th scope="col" class="py-4 px-5 text-center w-16">No</th>
+              <th scope="col" class="py-4 px-6 min-w-[260px]">Judul & Deskripsi Materi</th>
+              <th scope="col" class="py-4 px-6 text-center w-28">Materi</th>
+              <th scope="col" class="py-4 px-6 text-center w-36">Slide Presentasi</th>
+            </tr>
+          </thead>
+
+          <!-- Table Body -->
+          <tbody class="divide-y divide-emerald-100/60 text-sm" id="tableBody">
+            <!-- Dynamic rows rendered via JavaScript -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Status & Footer Info -->
+    <div class="px-4 sm:px-6 py-3.5 bg-white/90 backdrop-blur-md rounded-xl sm:rounded-2xl border border-emerald-200/60 flex flex-row justify-between items-center text-xs text-emerald-900/70 shadow-xs">
+      <span id="rowCountInfo" class="font-medium">Menampilkan data...</span>
+      <div class="flex items-center gap-2">
+        <span id="sheetSyncStatus" class="flex items-center gap-1.5 font-medium">
+          <span class="inline-block w-2 h-2 rounded-full bg-slate-400"></span> 
+          <span class="hidden sm:inline">Mode Standby</span>
+        </span>
+        <button 
+          onclick="fetchFromGoogleSheet()" 
+          class="p-1.5 sm:px-3 sm:py-1.5 hover:bg-emerald-50 rounded-lg text-brand-700 font-semibold flex items-center gap-1.5 transition-all touch-active"
+          title="Segarkan data dari Google Sheet"
+        >
+          <i class="fa-solid fa-rotate text-xs"></i> 
+          <span class="hidden sm:inline">Refresh Data</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // URL Web App Apps Script
+    const DEFAULT_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzTfg4FXn_IU0w6pXvWeHoguJzjjTHcZRENol-GxHYn3yeQ3GWbV2RrATv3iUGpLS9VSg/exec";
+
+    // Data cadangan 15 topik materi perkuliahan Sistem Informasi
+    let materiData = [
+      {
+        no: 1,
+        judul: "Pengantar Sistem Informasi",
+        deskripsi: "Pemahaman dasar tentang konsep sistem, data, informasi, komponen SI, serta peran SI dalam mendukung strategi organisasi.",
+        linkMateri: "#",
+        linkSlide: "https://docs.google.com/presentation/d/1demo-slide-1/edit"
+      },
+      {
+        no: 2,
+        judul: "Konsep Dasar Data & Informasi",
+        deskripsi: "Mempelajari siklus pengolahan data, kualitas informasi (akurat, tepat waktu, relevan), serta hierarki data.",
+        linkMateri: "#",
+        linkSlide: "https://docs.google.com/presentation/d/1demo-slide-2/edit"
+      },
+      {
+        no: 3,
+        judul: "Basis Data & Model Relasional",
+        deskripsi: "Pengenalan Relational Database Management System (RDBMS), entitas, atribut, primary key, foreign key, serta ERD.",
+        linkMateri: "#",
+        linkSlide: "https://docs.google.com/presentation/d/1demo-slide-3/edit"
+      },
+      {
+        no: 4,
+        judul: "Perancangan & Normalisasi Basis Data",
+        deskripsi: "Teknik normalisasi data dari 1NF, 2NF, hingga 3NF untuk mereduksi redundansi dan mencegah anomali data.",
+        linkMateri: "#",
+        linkSlide: "https://docs.google.com/presentation/d/1demo-slide-4/edit"
+      },
+      {
+        no: 5,
+        judul: "Rekayasa Perangkat Lunak (RPL)",
+        deskripsi: "Prinsip-prinsip pengembangan perangkat lunak menggunakan metode Waterfall, Prototype, Agile, serta Scrum.",
+        linkMateri: "#",
+        linkSlide: "https://docs.google.com/presentation/d/1demo-slide-5/edit"
+      },
+      {
+        no: 6,
+        judul: "Analisis Kebutuhan & Pemodelan UML",
+        deskripsi: "Pemodelan sistem berorientasi objek menggunakan Unified Modeling Language (UML): Use Case, Activity, dan Sequence Diagram.",
+        linkMateri: "#",
+        linkSlide: "https://docs.google.com/presentation/d/1demo-slide-6/edit"
+      },
+      {
+        no: 7,
+        judul: "Jaringan Komputer & Komunikasi Data",
+        deskripsi: "Konsep dasar topologi jaringan, model OSI 7 layer, protokol TCP/IP, IP Addressing, serta perangkat keras jaringan.",
+        linkMateri: "#",
+        linkSlide: "https://docs.google.com/presentation/d/1demo-slide-7/edit"
+      },
+      {
+        no: 8,
+        judul: "Keamanan Sistem Informasi",
+        deskripsi: "Prinsip CIA Triad (Confidentiality, Integrity, Availability), enkripsi data, malware, firewall, dan otentikasi.",
+        linkMateri: "#",
+        linkSlide: "https://docs.google.com/presentation/d/1demo-slide-8/edit"
+      },
+      {
+        no: 9,
+        judul: "Sistem Informasi Manajemen (SIM)",
+        deskripsi: "Peran SIM dalam pengambilan keputusan manajemen melalui Executive Support System (ESS) dan DSS.",
+        linkMateri: "#",
+        linkSlide: "https://docs.google.com/presentation/d/1demo-slide-9/edit"
+      },
+      {
+        no: 10,
+        judul: "Enterprise Resource Planning (ERP)",
+        deskripsi: "Integrasi proses bisnis lintas departemen (Finance, HR, SCM) menggunakan sistem ERP modern seperti Odoo dan SAP.",
+        linkMateri: "#",
+        linkSlide: "https://docs.google.com/presentation/d/1demo-slide-10/edit"
+      },
+      {
+        no: 11,
+        judul: "E-Commerce & Bisnis Digital",
+        deskripsi: "Arsitektur e-commerce, model bisnis B2B, B2C, P2P, infrastruktur payment gateway, serta digital marketing.",
+        linkMateri: "#",
+        linkSlide: "https://docs.google.com/presentation/d/1demo-slide-11/edit"
+      },
+      {
+        no: 12,
+        judul: "Pengantar Pemrograman Web",
+        deskripsi: "Dasar-dasar pengembangan web front-end menggunakan HTML5, CSS3 Tailwind, dan logika JavaScript ES6.",
+        linkMateri: "#",
+        linkSlide: "https://docs.google.com/presentation/d/1demo-slide-12/edit"
+      },
+      {
+        no: 13,
+        judul: "Pemrograman Berorientasi Objek (OOP)",
+        deskripsi: "Konsep 4 pilar OOP: Abstraction, Encapsulation, Inheritance, dan Polymorphism beserta penerapannya.",
+        linkMateri: "#",
+        linkSlide: "https://docs.google.com/presentation/d/1demo-slide-13/edit"
+      },
+      {
+        no: 14,
+        judul: "Cloud Computing & Big Data",
+        deskripsi: "Konsep layanan cloud (IaaS, PaaS, SaaS), arsitektur data warehouse, serta karakteristik Big Data (3V).",
+        linkMateri: "#",
+        linkSlide: "https://docs.google.com/presentation/d/1demo-slide-14/edit"
+      },
+      {
+        no: 15,
+        judul: "Etika & Hukum Teknologi Informasi",
+        deskripsi: "Tinjauan etika profesi IT, perlindungan data pribadi (PDP), Hak Kekayaan Intelektual (HKI), dan UU ITE.",
+        linkMateri: "#",
+        linkSlide: "https://docs.google.com/presentation/d/1demo-slide-15/edit"
+      }
+    ];
+
+    // Safe HTML escape helper
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Helper validasi URL
+    function isValidUrl(string) {
+      if (!string || typeof string !== 'string') return false;
+      const trimmed = string.trim();
+      return trimmed.startsWith('http://') || trimmed.startsWith('https://');
+    }
+
+    window.onload = function() {
+      fetchFromGoogleSheet();
+      
+      // Auto-update berkala secara otomatis di latar belakang setiap 10 detik
+      setInterval(function() {
+        fetchFromGoogleSheet(true);
+      }, 10000);
+    };
+
+    function renderTable(dataList) {
+      const tbody = document.getElementById('tableBody');
+      const cardList = document.getElementById('mobileCardList');
+      
+      if (tbody) tbody.innerHTML = '';
+      if (cardList) cardList.innerHTML = '';
+
+      if (!dataList || dataList.length === 0) {
+        const emptyMsg = '<div class="p-6 text-center text-emerald-800/60 bg-white/80 rounded-xl border border-emerald-100 shadow-xs text-xs sm:text-sm"><i class="fa-solid fa-folder-open text-2xl mb-2 block text-brand-400"></i>Tidak ada data materi yang sesuai pencarian.</div>';
+        if (cardList) cardList.innerHTML = emptyMsg;
+        if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="py-10 text-center text-emerald-800/60"><i class="fa-solid fa-folder-open text-3xl mb-2.5 block text-brand-300"></i>Tidak ada data materi yang sesuai pencarian.</td></tr>';
+        
+        const info = document.getElementById('rowCountInfo');
+        if (info) info.innerHTML = 'Menampilkan <strong class="text-emerald-950 font-semibold">0</strong> materi';
+        return;
+      }
+
+      dataList.forEach(function(item, index) {
+        const no = item.no || (index + 1);
+        const judul = item.judul || '-';
+        const rawDeskripsi = (item.deskripsi || item.materi || '').trim();
+        // Bersihkan jika deskripsi hanya berisi "-" atau sama dengan judul
+        const deskripsi = (rawDeskripsi === '-' || rawDeskripsi === 'undefined') ? '' : rawDeskripsi;
+        
+        const rawLinkMateri = (typeof item.linkMateri === 'string' && item.linkMateri.trim()) 
+          ? item.linkMateri.trim() 
+          : (isValidUrl(deskripsi) ? deskripsi.trim() : '#');
+          
+        const rawLinkSlide = (typeof item.linkSlide === 'string' && item.linkSlide.trim()) 
+          ? item.linkSlide.trim() 
+          : (typeof item.slide === 'string' && item.slide.trim() ? item.slide.trim() : '#');
+
+        const hasValidDeskripsi = deskripsi && deskripsi !== judul && !isValidUrl(deskripsi);
+
+        // 1. DESKTOP ROW
+        if (tbody) {
+          const tr = document.createElement('tr');
+          tr.className = "hover:bg-brand-50/50 transition-colors duration-150 group border-b border-emerald-100/50";
+
+          // Tombol Ikon Materi (Biru Sky Soft - Simpel)
+          let desktopMateriButton = '';
+          if (isValidUrl(rawLinkMateri)) {
+            desktopMateriButton = '<a href="' + escapeHtml(rawLinkMateri) + '" target="_blank" rel="noopener noreferrer" title="Buka Dokumen Materi" class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-sky-50 text-sky-600 hover:bg-sky-600 hover:text-white border border-sky-200/80 transition-all duration-150 shadow-2xs active:scale-95">' +
+              '<i class="fa-solid fa-file-lines text-sm"></i>' +
+              '</a>';
+          } else {
+            desktopMateriButton = '<span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 text-slate-300 cursor-not-allowed" title="Dokumen Materi Belum Tersedia">' +
+              '<i class="fa-solid fa-file-lines text-sm"></i>' +
+              '</span>';
+          }
+
+          // Tombol Ikon Slide Presentasi (Oranye/Amber Soft - Simpel)
+          let desktopSlideButton = '';
+          if (isValidUrl(rawLinkSlide)) {
+            desktopSlideButton = '<a href="' + escapeHtml(rawLinkSlide) + '" target="_blank" rel="noopener noreferrer" title="Buka Slide Presentasi" class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-amber-50 text-amber-600 hover:bg-amber-600 hover:text-white border border-amber-200/80 transition-all duration-150 shadow-2xs active:scale-95">' +
+              '<i class="fa-solid fa-file-powerpoint text-sm"></i>' +
+              '</a>';
+          } else {
+            desktopSlideButton = '<span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-slate-100 text-slate-300 cursor-not-allowed" title="Slide Belum Tersedia">' +
+              '<i class="fa-solid fa-file-powerpoint text-sm"></i>' +
+              '</span>';
+          }
+
+          tr.innerHTML = '<td class="py-4 px-5 text-center font-bold text-emerald-700/80">' + escapeHtml(no) + '</td>' +
+            '<td class="py-4 px-6 font-bold text-emerald-950 leading-snug">' +
+              '<div class="text-emerald-950 font-bold text-sm sm:text-base">' + escapeHtml(judul) + '</div>' +
+              (hasValidDeskripsi ? '<div class="text-xs text-slate-500 font-normal mt-1 leading-relaxed line-clamp-2">' + escapeHtml(deskripsi) + '</div>' : '') +
+            '</td>' +
+            '<td class="py-4 px-6 text-center">' + desktopMateriButton + '</td>' +
+            '<td class="py-4 px-6 text-center">' + desktopSlideButton + '</td>';
+
+          tbody.appendChild(tr);
+        }
+
+        // 2. MOBILE CARD (Ikon Sederhana & Berwarna Kontras)
+        if (cardList) {
+          const card = document.createElement('div');
+          const delayStyle = 'animation-delay: ' + Math.min(index * 0.03, 0.3) + 's;';
+          card.style.cssText = delayStyle;
+          card.className = "animate-card-in bg-white p-3 rounded-xl shadow-2xs border border-emerald-100/80 space-y-2 touch-active hover:shadow-xs transition-all duration-150";
+
+          let mobileMateriBtn = '';
+          if (isValidUrl(rawLinkMateri)) {
+            mobileMateriBtn = '<a href="' + escapeHtml(rawLinkMateri) + '" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 text-[11px] font-semibold text-sky-700 bg-sky-50 border border-sky-200/80 hover:bg-sky-100 rounded-lg transition-all active:scale-95">' +
+              '<i class="fa-solid fa-file-lines text-xs text-sky-600"></i>' +
+              '<span>Materi</span>' +
+              '</a>';
+          } else {
+            mobileMateriBtn = '<div class="flex-1 text-center py-1.5 text-[11px] text-slate-300 bg-slate-50/60 rounded-lg flex items-center justify-center gap-1 border border-slate-100"><i class="fa-solid fa-file-lines text-xs opacity-50"></i><span>Tanpa Materi</span></div>';
+          }
+
+          let mobileSlideBtn = '';
+          if (isValidUrl(rawLinkSlide)) {
+            mobileSlideBtn = '<a href="' + escapeHtml(rawLinkSlide) + '" target="_blank" rel="noopener noreferrer" class="flex-1 inline-flex items-center justify-center gap-1.5 py-1.5 px-2.5 text-[11px] font-semibold text-amber-800 bg-amber-50 border border-amber-200/80 hover:bg-amber-100 rounded-lg transition-all active:scale-95">' +
+              '<i class="fa-solid fa-file-powerpoint text-xs text-amber-600"></i>' +
+              '<span>Slide</span>' +
+              '</a>';
+          } else {
+            mobileSlideBtn = '<div class="flex-1 text-center py-1.5 text-[11px] text-slate-300 bg-slate-50/60 rounded-lg flex items-center justify-center gap-1 border border-slate-100"><i class="fa-solid fa-file-powerpoint text-xs opacity-50"></i><span>Tanpa Slide</span></div>';
+          }
+
+          card.innerHTML = 
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="px-2 py-0.5 text-[10px] font-bold text-brand-800 bg-brand-50 border border-brand-200/70 rounded-md tracking-tight">Materi ' + escapeHtml(no) + '</span>' +
+            '</div>' +
+            '<h3 class="text-[13px] font-bold text-emerald-950 leading-snug tracking-tight">' + escapeHtml(judul) + '</h3>' +
+            (hasValidDeskripsi ? '<p class="text-[11px] text-slate-500 leading-snug line-clamp-2">' + escapeHtml(deskripsi) + '</p>' : '') +
+            '<div class="pt-0.5 flex items-center gap-2">' + mobileMateriBtn + mobileSlideBtn + '</div>';
+
+          cardList.appendChild(card);
+        }
+      });
+
+      const info = document.getElementById('rowCountInfo');
+      if (info) {
+        if (dataList.length === materiData.length) {
+          info.innerHTML = 'Total: <strong class="text-emerald-950 font-bold">' + dataList.length + '</strong> materi';
+        } else {
+          info.innerHTML = 'Menampilkan: <strong class="text-brand-600 font-bold">' + dataList.length + '</strong> dari ' + materiData.length + ' materi';
+        }
+      }
+    }
+
+    function fetchFromGoogleSheet(isAutoRefresh) {
+      if (!isAutoRefresh) {
+        updateStatusBadge(null, "Menghubungkan...");
+      }
+
+      fetch(DEFAULT_WEB_APP_URL)
+        .then(function(res) { 
+          if (!res.ok) throw new Error("HTTP error " + res.status);
+          return res.json(); 
+        })
+        .then(function(result) {
+          if (result.status === 'success' && Array.isArray(result.data)) {
+            const fetchedData = result.data.map(function(item, idx) {
+              const materiVal = item.materi || '';
+              return {
+                no: item.no || (idx + 1),
+                judul: item.judul || ('Materi #' + (idx + 1)),
+                deskripsi: materiVal,
+                linkMateri: isValidUrl(materiVal) ? materiVal : '#',
+                linkSlide: item.slide || '#'
+              };
+            });
+            
+            // Cek apakah ada perubahan data agar tidak re-render berlebihan
+            const isChanged = JSON.stringify(materiData) !== JSON.stringify(fetchedData);
+            if (isChanged || !isAutoRefresh) {
+              materiData = fetchedData;
+              filterTable(); // Mempertahankan filter pencarian yang sedang aktif
+            }
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            updateStatusBadge(true, "Auto Sync (" + timeStr + ")");
+          } else {
+            if (!isAutoRefresh) {
+              updateStatusBadge(false, "Mode Offline / Demo");
+              filterTable();
+            }
+          }
+        })
+        .catch(function(err) {
+          console.warn("Gagal mengambil data via Web App API, menggunakan data offline demo:", err);
+          if (!isAutoRefresh) {
+            updateStatusBadge(false, "Mode Offline / Demo");
+            filterTable();
+          }
+        });
+    }
+
+    function updateStatusBadge(isOnline, text) {
+      const badge = document.getElementById('sheetSyncStatus');
+      if (!badge) return;
+
+      if (isOnline === true) {
+        badge.innerHTML = '<span class="inline-block w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span> <span class="text-brand-700 font-bold">' + escapeHtml(text) + '</span>';
+      } else if (isOnline === false) {
+        badge.innerHTML = '<span class="inline-block w-2 h-2 rounded-full bg-amber-500"></span> <span class="text-amber-700 font-bold">' + escapeHtml(text) + '</span>';
+      } else {
+        badge.innerHTML = '<span class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-bounce"></span> <span class="text-brand-600 font-bold">' + escapeHtml(text) + '</span>';
+      }
+    }
+
+    function filterTable() {
+      const input = document.getElementById('searchInput');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const filter = input ? input.value.toLowerCase().trim() : '';
+
+      if (clearBtn) {
+        if (filter.length > 0) clearBtn.classList.remove('hidden');
+        else clearBtn.classList.add('hidden');
+      }
+
+      if (!filter) {
+        renderTable(materiData);
+        return;
+      }
+
+      const filtered = materiData.filter(function(item) {
+        const noStr = (item.no || '').toString().toLowerCase();
+        const judulStr = (item.judul || '').toString().toLowerCase();
+        const deskripsiStr = (item.deskripsi || item.materi || '').toString().toLowerCase();
+        const linkMateriStr = (item.linkMateri || '').toString().toLowerCase();
+        const linkSlideStr = (item.linkSlide || item.slide || '').toString().toLowerCase();
+
+        return noStr.includes(filter) ||
+               judulStr.includes(filter) ||
+               deskripsiStr.includes(filter) ||
+               linkMateriStr.includes(filter) ||
+               linkSlideStr.includes(filter);
+      });
+
+      renderTable(filtered);
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      if (input) {
+        input.value = '';
+        filterTable();
+        input.focus();
+      }
+    }
+  </script>
+</body>
+</html>
